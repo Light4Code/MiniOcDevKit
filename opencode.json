@@ -11,8 +11,23 @@
       "models": {
         "gemma4:e4b-mlx": {
           "name": "gemma4:e4b-mlx",
-          "tools": true
+          "tools": true,
+          "contextWindow": 32768
         }
+      }
+    }
+  },
+  "lsp": true,
+  "mcp": {
+    "context7": {
+      "type": "local",
+      "command": ["npx", "-y", "@upstash/context7-mcp"]
+    },
+    "websearch": {
+      "type": "local",
+      "command": ["npx", "-y", "open-websearch"],
+      "environment": {
+        "DEFAULT_SEARCH_ENGINE": "duckduckgo"
       }
     }
   }

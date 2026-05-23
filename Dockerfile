@@ -15,6 +15,9 @@ RUN apt-get update && apt-get install -y \
     libgcc-s1 \
  && rm -rf /var/lib/apt/lists/*
 
+RUN npm install -g \
+    open-websearch
+
 # ---- create user (clean + consistent home) ----
 RUN useradd -m -s /bin/bash ${USERNAME} && \
     echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
