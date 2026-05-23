@@ -20,10 +20,6 @@ RUN apt-get update && apt-get install -y \
 RUN npm install -g \
     open-websearch
 
-# ---- create user (clean + consistent home) ----
-#RUN useradd -m -s /bin/bash ${USERNAME} && \
-#    echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
-
 RUN groupadd --gid ${USER_GID} ${USERNAME} 2> /dev/null \
     || groupmod -n ${USERNAME} $(getent group ${USER_GID} | cut -d: -f1) \
     && useradd --uid ${USER_UID} --gid ${USER_GID} -m ${USERNAME} -s /bin/bash 2> /dev/null \
@@ -33,11 +29,9 @@ RUN groupadd --gid ${USER_GID} ${USERNAME} 2> /dev/null \
     && echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers.d/${USERNAME} \
     && chmod 0440 /etc/sudoers.d/${USERNAME}
 
-# ---- ensure correct ownership of home ----
 RUN mkdir -p /home/${USERNAME} && \
     chown -R ${USERNAME}:${USERNAME} /home/${USERNAME}
 
-# ---- runtime environment (CRITICAL for Bun/OpenCode) ----
 ENV HOME=/home/${USERNAME}
 ENV USER=${USERNAME}
 
@@ -49,20 +43,18 @@ ENV PATH="/home/${USERNAME}/.opencode/bin:${PATH}"
 ENV TMPDIR=/tmp
 ENV TERM=xterm-256color
 
-# ---- switch to user ----
 USER ${USERNAME}
 WORKDIR /home/${USERNAME}
 
-# ---- pre-create XDG dirs (prevents Bun EACCES) ----
 RUN mkdir -p \
     $HOME/.config \
     $HOME/.cache \
     $HOME/.local/state
 
 # ---- install opencode ----
+COPY opencode.json /home/${USERNAME}/.config/opencode/ 
 RUN curl -fsSL https://opencode.ai/install | bash
 
-# ---- verify install ----
 RUN /home/${USERNAME}/.opencode/bin/opencode --version
 
 CMD ["bash"]
