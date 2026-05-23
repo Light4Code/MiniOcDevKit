@@ -1,6 +1,8 @@
 FROM node:26.2.0-trixie-slim
 
 ARG USERNAME=dev
+ARG USER_UID=1000
+ARG USER_GID=1000
 
 # ---- system dependencies ----
 RUN apt-get update && apt-get install -y \
@@ -19,8 +21,17 @@ RUN npm install -g \
     open-websearch
 
 # ---- create user (clean + consistent home) ----
-RUN useradd -m -s /bin/bash ${USERNAME} && \
-    echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+#RUN useradd -m -s /bin/bash ${USERNAME} && \
+#    echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+RUN groupadd --gid ${USER_GID} ${USERNAME} 2> /dev/null \
+    || groupmod -n ${USERNAME} $(getent group ${USER_GID} | cut -d: -f1) \
+    && useradd --uid ${USER_UID} --gid ${USER_GID} -m ${USERNAME} -s /bin/bash 2> /dev/null \
+    || (usermod -l "${USERNAME}" "$(getent passwd ${USER_UID} | cut -d: -f1)" \
+        && usermod -d "/home/${USERNAME}" -m "${USERNAME}" \
+        && chsh -s /bin/bash "${USERNAME}") \    
+    && echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers.d/${USERNAME} \
+    && chmod 0440 /etc/sudoers.d/${USERNAME}
 
 # ---- ensure correct ownership of home ----
 RUN mkdir -p /home/${USERNAME} && \
