@@ -14,8 +14,8 @@ EXTRA_ENVS=()
 BUILD_ONLY=false
 SKIP_MODEL_PULL=false
 
-REQUIRED_MODELS=("gemma4:e4b-mlx")
-PRIMARY_MODEL="gemma4:e4b-mlx"
+REQUIRED_MODELS=("qwen3.6:27b-mlx")
+PRIMARY_MODEL="qwen3.6:27b-mlx"
 
 # Ollama host endpoint
 OLLAMA_HOST="${OLLAMA_HOST:-http://localhost:11434}"
@@ -159,11 +159,12 @@ echo ""
 echo "Starting container: ${CONTAINER_NAME}..."
 exec podman run -it --rm \
 	--name "${CONTAINER_NAME}" \
-	--userns=keep-id \
 	--security-opt=label=disable \
 	--tmpfs /tmp:rw,size=1G,mode=1777 \
 	-v "${SOURCE_DIR}:${WORKSPACE_DIR}" \
-	-v "${OPENCODE_DATA_DIR}:/home/dev/.local/share/opencode" \
+	-v "${OPENCODE_DATA_DIR}:/home/dev/.local/share/opencode:Z" \
+	-v "${OPENCODE_DATA_DIR}-cache:/home/dev/.cache:Z" \
+	-v "${OPENCODE_DATA_DIR}-state:/home/dev/.local/state:Z" \
 	-e "HOME=/home/dev" \
 	-e "GIT_AUTHOR_NAME=${GIT_USER_NAME:-}" \
 	-e "GIT_AUTHOR_EMAIL=${GIT_USER_EMAIL:-}" \
