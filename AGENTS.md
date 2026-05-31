@@ -20,7 +20,7 @@ Containerized OpenCode local development environment using Ollama.
 ## How it works
 
 1. Validates Ollama is reachable on the host
-2. Pulls model `qwen3.6:27b-mlx` if missing
+2. Pulls model `LocalLLAMA` if missing
 3. Reads git identity from the source directory (or env `GIT_AUTHOR_NAME`/`GIT_AUTHOR_EMAIL`)
 4. Builds a podman image from `Dockerfile` (base: `node:26.2.0-trixie-slim`)
 5. Launches an interactive container mounting source at `/workspaces/<project>`

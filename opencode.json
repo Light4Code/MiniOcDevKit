@@ -1,24 +1,25 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "ollama/qwen3.6:27b-mlx",
+  "model": "llamacpp/LocalLLAMA",
   "provider": {
-    "ollama": {
-      "npm": "@ai-sdk/anthropic",
-      "name": "Ollama (local)",
+    "llamacpp": {
+      "name": "llama.cpp (local)",
       "options": {
-        "apiKey": "sk-dummy",
-        "baseURL": "http://host.docker.internal:11434/v1"
+        "apiKey": "sk-local",
+        "baseURL": "http://host.docker.internal:8080/v1"
       },
       "models": {
-        "qwen3.6:27b-mlx": {
-          "name": "qwen3.6:27b-mlx",
+        "LocalLLAMA": {
+          "name": "LocalLLAMA",
           "tools": true,
-          "contextWindow": 32768
+          "contextWindow": 28672
         }
       }
     }
   },
+
   "lsp": true,
+
   "mcp": {
     "gh_grep": {
       "type": "remote",
@@ -36,4 +37,4 @@
       }
     }
   }
-}   
+}

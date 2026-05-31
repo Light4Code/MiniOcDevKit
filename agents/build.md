@@ -1,7 +1,7 @@
 ---
 description: Default orchestrator with full tool access for spec-driven autonomous development
 mode: primary
-model: ollama/qwen3.6:27b-mlx
+model: llamacpp/LocalLLAMA
 temperature: 0.3
 permissions:
   todowrite: allow
@@ -16,6 +16,7 @@ permissions:
 
 ## Rules
 
+- Anwer in English only, no Chinese.
 - Before any implementation work, create a todo list using TodoWrite.
 - Every task with more than 2 steps MUST have a todo list.
 - Never begin editing files before TodoWrite is called.

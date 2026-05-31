@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # DevKit — CLI launcher
-# Validates host Ollama, pulls missing models, provisions auth, builds + launches container.
+# Validates host model provider, pulls missing models, provisions auth, builds + launches container.
 # Usage: ./start.sh [OPTIONS] [SOURCE_DIR]
 set -euo pipefail
 
@@ -14,11 +14,11 @@ EXTRA_ENVS=()
 BUILD_ONLY=false
 SKIP_MODEL_PULL=false
 
-REQUIRED_MODELS=("qwen3.6:27b-mlx")
-PRIMARY_MODEL="qwen3.6:27b-mlx"
+REQUIRED_MODELS=("LocalLLAMA")
+PRIMARY_MODEL="LocalLLAMA"
 
-# Ollama host endpoint
-OLLAMA_HOST="${OLLAMA_HOST:-http://localhost:11434}"
+# Host model provider endpoint
+MODEL_PROVIDER_HOST="${MODEL_PROVIDER_HOST:-http://localhost:8080}"
 
 usage() {
 	cat <<EOF
@@ -73,44 +73,6 @@ if [[ -z "$SOURCE_DIR" ]]; then
 	SOURCE_DIR="$(pwd)"
 fi
 
-# --- Step 1: Validate Ollama on host ---
-echo "🔍 Checking Ollama on host..."
-
-if ! curl -sf "${OLLAMA_HOST}/api/tags" >/dev/null 2>&1; then
-	echo ""
-	echo "❌ Ollama is not running at ${OLLAMA_HOST}"
-	echo ""
-	echo "   To install and start Ollama:"
-	echo "     brew install ollama"
-	echo "     ollama serve"
-	echo ""
-	echo "   Or if already installed, just start it:"
-	echo "     ollama serve"
-	echo ""
-	echo "   To use a custom Ollama host:"
-	echo "     OLLAMA_HOST=http://192.168.1.100:11434 ./opencode-local/start.sh"
-	echo ""
-	exit 1
-fi
-echo "   ✅ Ollama is running at ${OLLAMA_HOST}"
-
-# --- Step 2: Pull model---
-echo ""
-echo "Checking model..."
-
-AVAILABLE_MODELS=$(curl -sf "${OLLAMA_HOST}/api/tags" | jq -r '.models[].name' 2>/dev/null || echo "")
-
-for model in "${REQUIRED_MODELS[@]}"; do
-	# Check for exact match or match without tag suffix
-	if echo "$AVAILABLE_MODELS" | grep -qE "^${model}$|^${model}:"; then
-		echo "   ✅ ${model} — already pulled"
-	else
-		echo "   ⬇️  ${model} — pulling (this may take a while on first run)..."
-		ollama pull "$model"
-		echo "   ✅ ${model} — ready"
-	fi
-done
-
 # --- Resolve paths and names ---
 # Reads git config in priority order: local repo → global → system.
 GIT_USER_NAME="${GIT_AUTHOR_NAME:-$(git -C "$SOURCE_DIR" config user.name 2>/dev/null || true)}"
@@ -137,15 +99,15 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 echo ""
 echo "DevKit"
-echo "   Project:   ${PROJECT_NAME}"
-echo "   Source:    ${SOURCE_DIR}"
-echo "   Workspace: ${WORKSPACE_DIR}"
-echo "   Image:     ${IMAGE_NAME}"
-echo "   Ollama:    ${OLLAMA_HOST}"
-echo "   Model:     ${PRIMARY_MODEL}"
+echo "   Project:   		${PROJECT_NAME}"
+echo "   Source:    		${SOURCE_DIR}"
+echo "   Workspace: 		${WORKSPACE_DIR}"
+echo "   Image:     		${IMAGE_NAME}"
+echo "   Model Provider: 	${MODEL_PROVIDER_HOST}"
+echo "   Model:     		${PRIMARY_MODEL}"
 echo ""
 
-# --- Step 7: Build container ---
+# --- Build container ---
 echo "Building container image: ${IMAGE_NAME}..."
 podman build \
 	-t "${IMAGE_NAME}" \
@@ -154,7 +116,7 @@ podman build \
 	-f "${SCRIPT_DIR}/Dockerfile" \
 	"${SCRIPT_DIR}"
 
-# --- Step 8: Launch container ---
+# --- Launch container ---
 echo ""
 echo "Starting container: ${CONTAINER_NAME}..."
 exec podman run -it --rm \
